@@ -81,22 +81,35 @@ Route::middleware('auth:sanctum')->get('/health/database', function () {
 // Temporary read-only schema diagnostic
 Route::middleware('throttle:5,1')->get('/health/schema', function () {
     try {
+        $databaseInfo = DB::selectOne("
+            SELECT current_database() AS database_name,
+                   current_schema() AS current_schema,
+                   current_user AS database_user
+        ");
+
+        $schemas = DB::select("
+            SELECT schema_name
+            FROM information_schema.schemata
+            WHERE schema_name NOT IN ('pg_catalog', 'information_schema')
+            ORDER BY schema_name
+        ");
+
         $tables = DB::select("
-            SELECT table_name
+            SELECT table_schema, table_name
             FROM information_schema.tables
-            WHERE table_schema = 'public'
-              AND table_type = 'BASE TABLE'
-            ORDER BY table_name
+            WHERE table_type = 'BASE TABLE'
+              AND table_schema NOT IN ('pg_catalog', 'information_schema')
+            ORDER BY table_schema, table_name
         ");
 
         return response()->json([
             'success' => true,
-            'database' => config('database.default'),
+            'database' => $databaseInfo->database_name,
+            'current_schema' => $databaseInfo->current_schema,
+            'database_user' => $databaseInfo->database_user,
+            'schemas' => array_map(fn($schema) => $schema->schema_name, $schemas),
             'table_count' => count($tables),
-            'tables' => array_map(
-                fn($table) => $table->table_name,
-                $tables
-            ),
+            'tables' => $tables,
         ]);
     } catch (\Throwable $e) {
         \Log::error('Schema diagnostic failed', [
