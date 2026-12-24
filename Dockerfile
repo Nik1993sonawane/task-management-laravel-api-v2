@@ -1,4 +1,3 @@
-
 FROM php:8.3-apache
 
 # Install required system packages
@@ -9,7 +8,8 @@ RUN apt-get update && apt-get install -y \
     curl \
     ca-certificates \
     libzip-dev \
-    && docker-php-ext-install pdo_mysql zip \
+    libpq-dev \
+    && docker-php-ext-install pdo_mysql pdo_pgsql zip \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
