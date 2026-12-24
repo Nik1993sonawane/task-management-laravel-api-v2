@@ -1,0 +1,12 @@
+
+.env
+.env.*
+!.env.example
+vendor/
+node_modules/
+.git/
+.gitignore
+.phpunit.cache/
+.phpunit.result.cache
+storage/logs/*.log
+database-backup/
