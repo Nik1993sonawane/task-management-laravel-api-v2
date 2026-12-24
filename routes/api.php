@@ -74,4 +74,4 @@ Route::get('/health/database', function () {
             'message' => 'Database connection failed',
         ], 503);
     }
-})->middleware('auth:sanctum');
+});
