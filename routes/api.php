@@ -55,7 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
-Route::get('/health/database', function () {
+Route::middleware('auth:sanctum')->get('/health/database', function () {
     try {
         DB::connection()->select('SELECT 1 AS connection_ok');
 
