@@ -79,7 +79,7 @@ Route::middleware('auth:sanctum')->get('/health/database', function () {
 
 
 // Temporary read-only schema diagnostic
-Route::middleware('throttle:5,1')->get('/health/schema', function () {
+Route::middleware(['auth:sanctum', 'throttle:5,1'])->get('/health/schema', function () {
     try {
         $databaseInfo = DB::selectOne("
             SELECT current_database() AS database_name,
