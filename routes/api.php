@@ -75,3 +75,37 @@ Route::middleware('auth:sanctum')->get('/health/database', function () {
         ], 503);
     }
 });
+
+
+
+// Temporary read-only schema diagnostic
+Route::middleware('throttle:5,1')->get('/health/schema', function () {
+    try {
+        $tables = DB::select("
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = 'public'
+              AND table_type = 'BASE TABLE'
+            ORDER BY table_name
+        ");
+
+        return response()->json([
+            'success' => true,
+            'database' => config('database.default'),
+            'table_count' => count($tables),
+            'tables' => array_map(
+                fn($table) => $table->table_name,
+                $tables
+            ),
+        ]);
+    } catch (\Throwable $e) {
+        \Log::error('Schema diagnostic failed', [
+            'exception' => get_class($e),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Schema inspection failed',
+        ], 503);
+    }
+});
