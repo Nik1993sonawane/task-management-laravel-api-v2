@@ -53,3 +53,24 @@ Route::middleware('auth:sanctum')->group(function () {
         });
     });
 });
+
+Route::get('/health/database', function () {
+    try {
+        DB::connection()->select('SELECT 1 AS connection_ok');
+
+        return response()->json([
+            'success' => true,
+            'database' => config('database.default'),
+            'connection' => 'OK',
+        ]);
+    } catch (\Throwable $e) {
+        \Log::error('Database diagnostic failed', [
+            'exception' => get_class($e),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Database connection failed',
+        ], 503);
+    }
+})->middleware('auth:sanctum');
